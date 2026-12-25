@@ -158,3 +158,29 @@ def test_the_site_judges_nobody(pages):
     for name, text in everything(pages).items():
         for word in ("upozorneni", "Oplatí sa preveriť", "dlžník", "spoľahliv", "Sociálna poisťovňa", "Finančná správa", "zánik"):
             assert word not in text, (name, word)
+
+
+HELD = privacy.review_code("objednavka", "1", "Oprava strechy, [skryté]")
+PLAIN = privacy.review_code("objednavka", "1", "Oprava strechy")
+
+
+@pytest.mark.parametrize("subject, decided, visible, waits", [
+    ("Oprava strechy, Vzorová", {}, False, True),
+    ("Oprava strechy, Vzorová", {HELD: "publish"}, True, False),
+    ("Oprava strechy, Vzorová", {HELD: "withhold"}, False, False),
+    ("Oprava okna, Vzorová", {HELD: "publish"}, False, True),  # another text needs its own decision
+    ("Oprava strechy", {}, True, False),
+    ("Oprava strechy", {PLAIN: "withhold"}, False, False),
+    ("Oprava strechy, Vzorová", None, True, False),
+])
+def test_a_record_with_a_hidden_word_waits_for_a_decision(subject, decided, visible, waits):
+    row = {"id": "1", "number": "1", "year": 2026, "subject": subject, "party": Party(FIRM, "Vzor, s.r.o.", False)}
+    _, held = privacy.protect([], [row], [], COMPANIES, set(), b"key", Counter(), set(), decided)
+    assert (row["subject"] != WITHHELD) is visible and row["id"].startswith("s-") is not visible
+    assert bool(held) is waits and "Vzorov" not in row["subject"]
+
+
+def test_decisions_are_read_from_the_private_file(tmp_path):
+    assert privacy.decisions(tmp_path) is None
+    (tmp_path / "reviewed.txt").write_text("abc publish\nabc withhold\n", encoding="utf-8")
+    assert privacy.decisions(tmp_path) == {"abc": "withhold"}  # the last one counts

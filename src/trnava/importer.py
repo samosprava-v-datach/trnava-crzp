@@ -83,8 +83,9 @@ def run(root: Path, fetch: Callable[[str], bytes] | None = city.download,
     for row in rows["invoices"]:  # the topic needs the subject before it is hidden
         row["topic"] = classify(row["subject"], {row["party"].ico}).id
     unknown = Counter()
-    known = privacy.protect(contracts, rows["orders"], rows["invoices"], companies, privacy.blocked(root), privacy.key(root), unknown,
-                            privacy.withheld(root))
+    known, held = privacy.protect(contracts, rows["orders"], rows["invoices"], companies, privacy.blocked(root), privacy.key(root), unknown,
+                                  privacy.withheld(root), privacy.decisions(root))
+    (root / "held.txt").write_text("".join(f"{line}\n" for line in held), encoding="utf-8")
     (root / "unknown-words.txt").write_text("".join(f"{word} {n}\n" for word, n in unknown.most_common()), encoding="utf-8")
     imports = [
         {"source": kind, "finished": state.get(kind, {}).get("finished"), "rows": len(found),

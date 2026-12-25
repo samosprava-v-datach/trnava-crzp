@@ -179,10 +179,32 @@ def scrub(text: str, known: set[frozenset[str]], party: str = "", unknown: Count
     return _REPEATED.sub(REDACTED, _LETTERS.sub(check, text))
 
 
+def review_code(kind: str, id: str, text: str) -> str:
+    """Names one published text. When the text changes, it needs a new decision."""
+    return hashlib.sha256(f"{kind}/{id}/{text}".encode()).hexdigest()[:12]
+
+
+def decisions(root: Path) -> dict[str, str] | None:
+    """{code: "publish" or "withhold"} from `reviewed.txt` in the data folder, None without the file."""
+    path = root / "reviewed.txt"
+    return dict(line.split() for line in _private_lines(path)) if path.exists() else None
+
+
+def _is_held(kind: str, row: dict, text: str, party: str, decided: dict[str, str] | None, held: list[str]) -> bool:
+    """A hidden word means that the number of the record may lead to a person, so somebody has to look first."""
+    if decided is None:
+        return False
+    code = review_code(kind, row["id"], text)
+    if code not in decided and REDACTED in text:
+        held.append("\t".join([code, f"{kind} {row['id']}", party, text, row["subject"]]))
+    return decided.get(code, "withhold" if REDACTED in text else "publish") == "withhold"
+
+
 def protect(contracts: list[dict], orders: list[dict], invoices: list[dict], companies: dict[str, dict],
             hidden: set[str], secret: bytes, unknown: Counter,
-            withhold: set[tuple[str, str]]) -> set[frozenset[str]]:
-    """Hide persons in place. Returns the known names, for texts of other sources."""
+            withhold: set[tuple[str, str]],
+            decided: dict[str, str] | None = None) -> tuple[set[frozenset[str]], list[str]]:
+    """Hide persons in place. Returns the known names, for texts of other sources, and the records that wait for a decision."""
     def members(row: dict) -> list[Party]:
         return row["parties"] if "parties" in row else [row["party"]]
 
@@ -190,6 +212,7 @@ def protect(contracts: list[dict], orders: list[dict], invoices: list[dict], com
     names = [p.name for _, row in everything for p in members(row) if not may_be_named(p, companies, hidden)]
     names += [name for row in contracts for name in row["private_names"]]
     known = pairs(names)
+    held = []
     suppliers = {}  # of the published orders, which come before the invoices
 
     for kind, row in everything:
@@ -197,8 +220,10 @@ def protect(contracts: list[dict], orders: list[dict], invoices: list[dict], com
         # CRZ can name a person whom the city's list leaves out.
         private = any(p.is_private for p in safe) or bool(row.get("private_names")) or not safe
         if not private:
-            text = scrub(row["subject"], known, " ".join(p.name for p in safe), unknown)
-            if (kind, row["id"]) in withhold or REDACTED in text and _ONE_PERSON.search(fold(row["subject"])):
+            party = " ".join(p.name for p in safe)
+            text = scrub(row["subject"], known, party, unknown)
+            if ((kind, row["id"]) in withhold or REDACTED in text and _ONE_PERSON.search(fold(row["subject"]))
+                    or _is_held(kind, row, text, party, decided, held)):
                 private, safe = True, [Party(None, "", True)]
         if private:
             token = hmac.new(secret, f"{kind}/{row['id']}".encode(), hashlib.sha256).hexdigest()[:12]
@@ -219,4 +244,4 @@ def protect(contracts: list[dict], orders: list[dict], invoices: list[dict], com
             row["parties"] = list(dict.fromkeys(safe))
         else:
             row["party"] = safe[0]
-    return known
+    return known, held
