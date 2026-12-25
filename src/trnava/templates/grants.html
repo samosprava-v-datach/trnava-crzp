@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Dotácie{% endblock %}
+{% block main %}
+<h1>Komu dáva mesto dotácie</h1>
+{% if latest %}
+<p class="lead">Na rok {{ latest.year }} mesto schválilo {{ plural(latest.approved, "žiadosť", "žiadosti", "žiadostí") }} z {{ latest.decided|number }} posúdených. Žiadatelia chceli {{ latest.requested|short_money }}, schválených bolo <strong>{{ latest.total|short_money }}</strong>.</p>
+{% endif %}
+{% for y in years if latest and y.year > latest.year %}
+<p>Na rok {{ y.year }} prišlo {{ plural(y.n, "žiadosť", "žiadosti", "žiadostí") }} o {{ y.asked|short_money }}. Zatiaľ v registri nie je schválená žiadna.</p>
+{% endfor %}
+
+{% if decided %}
+<section>
+  <h2>Koľko chceli a koľko dostali</h2>
+  <p class="key"><span class="now">schválené</span> <span class="before">požadované</span></p>
+  <ol class="columns">
+  {% for y in decided %}
+    <li title="{{ y.year }}: schválené {{ y.total|money }}, požadované {{ y.requested|money }}"><span class="label">{{ y.year }}</span><span class="track"><span class="ghost" style="--size:{{ y.ghost }}%"></span><span class="bar" style="--size:{{ y.width }}%"></span></span><span class="value">{{ y.total|short_money }}</span></li>
+  {% endfor %}
+  </ol>
+  <table class="yearly">
+    <thead><tr><th>Rok</th><th class="num">Schválené žiadosti</th><th class="num">Požadované</th><th class="num">Schválené</th></tr></thead>
+    <tbody>{% for y in decided|reverse %}<tr><td class="date">{{ y.year }}</td><td class="num">{{ y.approved|number }} z {{ y.decided|number }}</td><td class="num">{{ y.requested|short_money }}</td><td class="num">{{ y.total|short_money }}</td></tr>{% endfor %}</tbody>
+  </table>
+  <p class="note">Počítame len posúdené žiadosti. Schválená suma nemusí byť suma, ktorú žiadateľ naozaj čerpal.</p>
+</section>
+
+<section>
+  <h2>Na čo išli dotácie v roku {{ latest.year }}</h2>
+  <ul class="bars long">{% for a in areas %}<li><span class="label">{{ a.text }}</span><span class="track"><span class="bar" style="--size:{{ a.width }}%"></span></span><span class="value">{{ a.total|money }}</span></li>{% endfor %}</ul>
+</section>
+
+<section>
+  <h2>Kto získal najviac od roku {{ decided[0].year }}</h2>
+  <ol class="ranking">
+  {% for r in recipients %}
+    <li>{% if r.ico %}<a href="{{ root }}dodavatel/{{ r.ico }}/">{{ r.name }}</a>{% else %}<span>{{ r.name }}</span>{% endif %}<span class="track"><span class="bar" style="--size:{{ r.width }}%"></span></span><span class="value">{{ r.total|money }}</span><span class="meta">{{ plural(r.n, "dotácia", "dotácie", "dotácií") }}</span></li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+<section>
+<h2>Všetky žiadosti</h2>
+<form class="toolbar" id="dotacie" role="search">
+  <label class="grow">Žiadateľ, IČO alebo projekt <input name="q" type="search" autocomplete="off"></label>
+  <label>Rok <select name="rok"><option value="">Všetky</option>{% for y in years|reverse %}<option>{{ y.year }}</option>{% endfor %}</select></label>
+  <label>Oblasť <select name="oblast"><option value="">Všetky</option>{% for a in all_areas %}<option>{{ a }}</option>{% endfor %}</select></label>
+  <label>Stav <select name="stav"><option value="">Všetky</option>{% for s in statuses %}<option value="{{ loop.index0 }}">{{ s }}</option>{% endfor %}</select></label>
+  <label>Zoradiť <select name="zoradit"><option value="rok">Najnovšie</option><option value="schvalene">Najvyššia schválená suma</option><option value="pozadovane">Najvyššia požadovaná suma</option></select></label>
+</form>
+<div id="vystup">
+<table class="stack">
+  <thead><tr><th>Rok</th><th>Projekt</th><th>Žiadateľ</th><th class="num">Schválené</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td class="date">{{ r.year }}</td><td>{{ r.project }}<span class="meta">{{ r.area or "oblasť neuvedená" }}</span></td><td>{{ r.applicant }}</td><td class="num">{{ r.approved|money }}<span class="meta">žiadali {{ r.requested|money }}</span></td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<noscript><p>Zoznam ukazuje najviac {{ rows|length }} najvyšších dotácií posledného posúdeného roka. Hľadanie a celý zoznam potrebujú zapnutý JavaScript.</p></noscript>
+<p class="note">Zdroj: <a href="https://egov.trnava.sk/default.aspx?NavigationState=820:0:">register dotácií mesta Trnava</a>. Mená fyzických osôb a ich projekty nezverejňujeme. <a href="{{ root }}metodika/#dotacie">Ako údaje spracúvame</a></p>
+</section>
+<script type="application/json" id="config">{{ config|safe }}</script>
+<script type="module" src="{{ root }}static/app.js?v={{ version }}"></script>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts %}
+{% block title %}Stránka sa nenašla{% endblock %}
+{% block main %}
+<h1>Túto stránku sme nenašli</h1>
+<p>Dodávateľ alebo záznam mohol zmeniť číslo. Skúste ho vyhľadať.</p>
+{{ parts.searchbox(root) }}
+{% endblock %}

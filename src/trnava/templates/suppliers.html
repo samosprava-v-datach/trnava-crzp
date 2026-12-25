@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dodávatelia{% endblock %}
+{% block main %}
+<h1>Dodávatelia</h1>
+<p class="lead">{{ plural(n, "firma alebo organizácia", "firmy a organizácie", "firiem a organizácií") }}, s ktorými mesto uzavrelo zmluvu, objednalo si u nich alebo od nich dostalo faktúru.</p>
+<form class="toolbar" id="dodavatelia" role="search">
+  <label class="grow">Názov alebo IČO <input name="q" type="search" autocomplete="off"></label>
+  <label>Hlavná téma <select name="tema"><option value="">Všetky</option>{% for t in TOPICS %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}</select></label>
+  <label>Zoradiť <select name="zoradit"><option value="suma">Najvyššia fakturácia</option><option value="nazov">Podľa názvu</option><option value="posledny">Posledný záznam</option></select></label>
+</form>
+<div id="vystup">
+<table class="stack directory">
+  <thead><tr><th>Dodávateľ</th><th>Hlavná téma</th><th class="num">Faktúry spolu</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td><a href="{{ root }}dodavatel/{{ r[0] }}/">{{ r[1] }}</a></td><td>{% for t in TOPICS if t.id == r[7] %}{{ t.label }}{% endfor %}</td><td class="num">{{ (r[2] / 100)|money }}</td></tr>{% endfor %}</tbody>
+</table>
+</div>
+<noscript><p>Zoznam ukazuje {{ rows|length }} dodávateľov s najvyššou fakturáciou. Hľadanie a celý zoznam potrebujú zapnutý JavaScript.</p></noscript>
+<script type="application/json" id="config">{{ config|safe }}</script>
+<script type="module" src="{{ root }}static/app.js?v={{ version }}"></script>
+{% endblock %}

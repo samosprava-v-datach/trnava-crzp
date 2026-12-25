@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts %}
+{% block title %}{{ supplier.name }}{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<p class="crumb"><a href="{{ root }}dodavatelia/">Dodávatelia</a></p>
+<h1>{{ supplier.name }}</h1>
+<p class="lead">IČO {{ supplier.ico }} · <a href="https://www.orsr.sk/hladaj_ico.asp?ICO={{ supplier.ico }}&amp;SID=0">Obchodný register</a></p>
+
+<section class="cards" aria-label="Súhrn">
+{% for k in ["faktura", "objednavka", "zmluva"] if k in supplier.counts %}
+  <a class="card{% if k == 'faktura' %} main{% endif %}" href="{{ root }}hladat/?typ={{ k }}&amp;ico={{ supplier.ico }}"><h2>{{ KIND_PLURAL[k] }}</h2><p class="big">{{ supplier.counts[k].total|money }}</p><p>{{ plural(supplier.counts[k].n, "záznam", "záznamy", "záznamov") }}{% if k == "zmluva" %}. Suma je vrátane príjmov mesta{% if supplier.counts[k].cancelled %} a bez zrušených zmlúv{% endif %}.{% endif %}</p></a>
+{% endfor %}
+</section>
+<p class="note">Sumy nesčítavajte. Zmluva, objednávka aj faktúra môžu opisovať tie isté peniaze.</p>
+
+{% if supplier.years %}
+<div class="two">
+<section><h2>Faktúry podľa rokov</h2>{{ parts.bars(supplier.years) }}</section>
+<section><h2>Za čo mesto platilo</h2>
+<ul class="bars long">{% for t in supplier.topics %}<li><span class="label"><a href="{{ root }}hladat/?tema={{ t.topic.id }}&amp;ico={{ supplier.ico }}">{{ t.text }}</a></span><span class="track"><span class="bar" style="--size:{{ t.width }}%"></span></span><span class="value">{{ t.total|money }}</span></li>{% endfor %}</ul>
+<p class="note"><a href="{{ root }}metodika/#temy">Témy sú automatický odhad</a>.</p></section>
+</div>{% endif %}
+{% if supplier.grants %}
+<section>
+  <h2>Dotácie od mesta</h2>
+  <p>Spolu <strong>{{ supplier.grants.total|money }}</strong>, schválené {{ supplier.grants.approved|number }} z {{ plural(supplier.grants.n, "žiadosti", "žiadostí", "žiadostí") }}. Na dotáciu mesto uzatvára aj zmluvu, preto túto sumu nepripočítavajte k zmluvám.</p>
+  <table class="stack">
+    <thead><tr><th>Rok</th><th>Projekt</th><th>Stav</th><th class="num">Schválené</th></tr></thead>
+    <tbody>
+    {% for r in supplier.grants.latest %}
+      <tr><td class="date">{{ r.year }}</td><td>{{ r.project }}<span class="meta">{{ r.area or "oblasť neuvedená" }}</span></td><td>{{ {"Doručená": "Bez rozhodnutia", "Nevyhovujúca dotácia": "Nevyhovujúca"}.get(r.status, r.status) }}</td><td class="num">{% if r.status == "Schválená" %}{{ r.approved|money }}{% else %}–{% endif %}<span class="meta">žiadali {{ r.requested|money }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if supplier.grants.n > supplier.grants.latest|length %}<p><a href="{{ root }}dotacie/?q={{ supplier.ico }}">Zobraziť všetky ({{ supplier.grants.n|number }})</a></p>{% endif %}
+</section>
+{% endif %}
+{% for k, rows in supplier.latest.items() %}
+<section>
+  <h2>{{ KIND_PLURAL[k] }}: najnovšie</h2>
+  {{ parts.records(rows, root) }}
+  {% if supplier.counts[k].n > rows|length %}<p><a href="{{ root }}hladat/?typ={{ k }}&amp;ico={{ supplier.ico }}">Zobraziť všetky ({{ supplier.counts[k].n|number }})</a></p>{% endif %}
+</section>
+{% endfor %}
+{% endblock %}

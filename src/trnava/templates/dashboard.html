@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts %}
+{% block title %}Prehľad{% endblock %}
+{% block main %}
+{% set q = "" if year is none else "&rok=" ~ year %}
+{% set invoices = data.counts.get("faktura", {"n": 0, "total": 0}) %}
+{% set orders = data.counts.get("objednavka", {"n": 0, "total": 0}) %}
+<section class="intro">
+  <div>
+    <h1>Za čo platí mesto Trnava</h1>
+    <p class="lead">{% if overview.last %}{% if year is none %}Od roku 2011 mesto dostalo{% elif overview.running %}Od januára do {{ overview.last|day }} mesto dostalo{% else %}V roku {{ year }} mesto dostalo{% endif %} faktúry za <strong>{{ overview.total|short_money }}</strong>{% if overview.change is not none %}, čo je o {{ overview.change|abs|short_money }} {{ "viac" if overview.change >= 0 else "menej" }} ako {{ "v rovnakom čase roku" if overview.running else "v roku" }} {{ year - 1 }}{% endif %}.{% else %}Zmluvy, objednávky a faktúry mesta na jednom mieste.{% endif %}</p>
+  </div>
+  <div>
+    {{ parts.searchbox(root) }}
+    <p class="examples">Napríklad {% for text in ["zimná údržba", "ihrisko", "Emmerova vila", "FCC Trnava"] %}<a href="{{ root }}hladat/?q={{ text|urlencode }}">{{ text }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>
+  </div>
+</section>
+
+<nav class="years" aria-label="Vyberte obdobie">
+  <a class="all" href="{{ root }}rok/vsetky/"{% if year is none %} aria-current="page"{% endif %}>Všetky roky</a>
+  <ol>
+  {% for y in timeline %}
+    <li{% if y.year == newest %} class="part"{% endif %}><a href="{{ root }}rok/{{ y.year }}/"{% if y.year == year %} aria-current="page"{% endif %} title="Faktúry {{ y.year }}: {{ y.total|money }}{% if y.year == newest %}, rok ešte nie je celý{% endif %}"><span class="track" aria-hidden="true"><span class="bar" style="--size:{{ y.width }}%"></span></span>{{ y.year }}</a></li>
+  {% endfor %}
+  </ol>
+</nav>
+<p class="examples">Stĺpce sú faktúry podľa rokov. Šrafovaný rok ešte nie je celý.</p>
+
+{% if overview.pieces %}
+<section aria-labelledby="stovka">
+  <h2 id="stovka">Kam išlo každých 100 € z faktúr</h2>
+  <ul class="note100">
+  {% for p in overview.pieces %}
+    {% set euros = p.euros ~ " €" if p.euros else "menej ako 1 €" %}
+    <li class="tone{{ [loop.index, 7]|min }}{% if p.topic.id == 'ostatne' %} other{% endif %}" style="--x:{{ p.wide.x }}%;--y:{{ p.wide.y }}%;--w:{{ p.wide.w }}%;--h:{{ p.wide.h }}%;--tx:{{ p.tall.x }}%;--ty:{{ p.tall.y }}%;--tw:{{ p.tall.w }}%;--th:{{ p.tall.h }}%">
+      <a href="{{ root }}hladat/?tema={{ p.topic.id }}{{ q }}&zoradit=suma" title="{{ p.topic.label }}: {{ euros }} zo 100 €" aria-label="{{ p.topic.label }}: {{ euros }} zo 100 €"><b>{{ euros if p.euros else "&lt;1 €"|safe }}</b><span class="full">{{ p.topic.label }}</span><span class="short">{{ p.topic.short }}</span></a>
+    </li>
+  {% endfor %}
+  </ul>
+  <p class="note">Väčší kus znamená viac peňazí. Kliknutím zobrazíte faktúry. Témy odhadujeme automaticky z predmetu faktúry, <a href="{{ root }}metodika/#temy">viac o odhade</a>.</p>
+
+  <table class="topics">
+    <thead><tr><th>Téma</th><th class="num">Faktúry spolu</th>{% if overview.change is not none %}<th class="num">Oproti {% if overview.running %}rovnakému času {% endif %}{{ year - 1 }}</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for t in overview.topics %}
+      <tr><td><a href="{{ root }}hladat/?tema={{ t.topic.id }}{{ q }}&zoradit=suma">{{ t.topic.label }}</a> <span class="meta">{{ t.topic.text }}</span></td><td class="num">{{ t.total|money }}</td>{% if overview.change is not none %}<td class="num change">{{ t.change|change }}</td>{% endif %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endif %}
+
+{% if invoices.n or orders.n or data.contracts.n %}
+<section>
+  <h2>Od zmluvy k faktúre</h2>
+  <ol class="path">
+    <li><a href="{{ root }}hladat/?typ=zmluva{{ q }}"><h3>Zmluva</h3></a><p>Mesto sa dohodne, čo a za koľko kúpi.</p><p class="big">{{ (data.contracts.total or 0)|money }}</p><p class="meta">Len výdavky. Nezapočítané: {{ plural(data.contracts.excluded, "zmluva", "zmluvy", "zmlúv") }} z {{ data.contracts.n|number }}, teda príjmy, zrušené zmluvy a tie, pri ktorých smer platby nevieme určiť.</p></li>
+    <li><a href="{{ root }}hladat/?typ=objednavka{{ q }}"><h3>Objednávka</h3></a><p>Mesto si objedná konkrétny tovar alebo službu. Pri menších nákupoch stačí aj bez zmluvy.</p><p class="big">{{ (orders.total or 0)|money }}</p><p class="meta">{{ plural(orders.n, "objednávka", "objednávky", "objednávok") }}</p></li>
+    <li><a href="{{ root }}hladat/?typ=faktura{{ q }}"><h3>Faktúra</h3></a><p>Dodávateľ žiada peniaze za to, čo dodal. Preto prehľad stojí na faktúrach.</p><p class="big">{{ (invoices.total or 0)|money }}</p><p class="meta">{{ plural(invoices.n, "faktúra", "faktúry", "faktúr") }}</p></li>
+  </ol>
+  <p class="note">Tieto tri sumy nesčítavajte. Zmluva, objednávka aj faktúra môžu opisovať tie isté peniaze.</p>
+</section>
+
+{% if invoices.n and months %}
+<section>
+  <h2>Faktúry podľa mesiacov</h2>
+  {% if months[0].before is not none %}<p class="key"><span class="now">{{ year }}</span> <span class="before">{{ year - 1 }}</span></p>{% endif %}
+  <ol class="columns">
+  {% for m in months %}
+    <li title="{{ m.text }} {{ year }}: {{ m.total|money }}{% if m.before is not none %}, {{ year - 1 }}: {{ m.before|money }}{% endif %}"><span class="label">{{ m.text }}</span><span class="track">{% if m.before is not none %}<span class="ghost" style="--size:{{ m.ghost }}%"></span>{% endif %}<span class="bar" style="--size:{{ m.width }}%"></span></span><span class="value">{{ m.total|short_money }}</span></li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+
+{% if suppliers %}
+<section>
+  <h2>Kto dostal najviac</h2>
+  <ol class="ranking">
+  {% for s in suppliers %}
+    <li><a href="{{ root }}dodavatel/{{ s.ico }}/">{{ s.name }}</a><span class="track"><span class="bar" style="--size:{{ s.width }}%"></span></span><span class="value">{{ s.total|money }}</span><span class="meta">{{ plural(s.n, "faktúra", "faktúry", "faktúr") }}</span></li>
+  {% endfor %}
+  </ol>
+  <p><a href="{{ root }}dodavatelia/">Všetci dodávatelia</a></p>
+</section>
+{% endif %}
+
+<section>
+  <h2>Zmluvy s najvyššou sumou</h2>
+  <p class="note">Zahŕňa aj príjmy mesta, napríklad dotácie.</p>
+  {{ parts.records(data.largest, root) }}
+</section>
+<section class="narrow"><h2>Zmluvy podľa výšky sumy</h2>{{ parts.bars(bands, amounts=false) }}</section>
+{% else %}
+<p>Pre toto obdobie nemáme žiadne záznamy.</p>
+{% endif %}
+{% endblock %}

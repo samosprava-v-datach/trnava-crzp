@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Zmluvy, objednávky a faktúry{% endblock %} | Výdavky mesta Trnava</title>
+<meta name="description" content="Za čo a komu platí mesto Trnava. Zmluvy, objednávky a faktúry od roku 2011 na jednom mieste.">
+{% block robots %}{% endblock %}
+<link rel="icon" href="{{ root }}static/logo/favicon.svg">
+<link rel="preload" href="{{ root }}static/fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ root }}static/samosprava.css?v={{ version }}">
+<link rel="stylesheet" href="{{ root }}static/style.css?v={{ version }}">
+<script src="{{ root }}static/theme.js?v={{ version }}"></script>
+</head>
+<body{% block body %}{% endblock %}>
+<a class="skip" href="#obsah">Preskočiť na obsah</a>
+<header class="site-head">
+  <div class="wrap"><img src="{{ root }}static/logo/logo.svg" alt=""><b><a href="https://samosprava-v-datach.github.io/">Samospráva v dátach</a></b><a class="name" href="{{ root }}">Výdavky mesta Trnava</a><small>neoficiálny projekt</small><a class="src" href="{{ root }}metodika/#zdroje">Odkiaľ sú údaje</a></div>
+  <nav class="site-nav" aria-label="Hlavná navigácia">
+      {% for id, folder, label in [("prehlad", "", "Prehľad"), ("dodavatelia", "dodavatelia/", "Dodávatelia"), ("dotacie", "dotacie/", "Dotácie"), ("hladat", "hladat/", "Hľadať"), ("metodika", "metodika/", "Metodika")] %}
+      <a href="{{ root }}{{ folder }}"{% if section == id %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+  </nav>
+</header>
+<main id="obsah" class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="site-foot"><div class="wrap">
+  <b>Samospráva v dátach</b>
+  <p class="note">Toto nie je oficiálna stránka mesta. Zdroje: <a href="https://egov.trnava.sk/default.aspx?NavigationState=1100:0:">otvorené dáta mesta Trnava</a> a <a href="https://www.crz.gov.sk/">Centrálny register zmlúv</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.sk">CC BY</a>. Údaje sú upravené, postup opisuje <a href="{{ root }}metodika/">metodika</a>.</p>
+  <p>Našli ste chybu alebo tu nemá byť údaj o vás? Napíšte na <a href="mailto:{{ contact }}">{{ contact }}</a>. <a href="{{ root }}metodika/#sukromie">Ako chránime súkromie</a></p>
+  <ul><li><a href="https://samosprava-v-datach.github.io/municipal-tracker/">Hlasovania v mestách a krajoch</a></li><li><a href="https://samosprava-v-datach.github.io/trnava-byvanie/">Byty a obyvatelia Trnavy</a></li><li><a href="https://samosprava-v-datach.github.io/bratislava-byvanie/">Byty a obyvatelia Bratislavy</a></li></ul>
+</div></footer>
+</body>
+</html>

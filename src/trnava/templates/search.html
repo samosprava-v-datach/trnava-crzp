@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Hľadať{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %} class="wide"{% endblock %}
+{% block main %}
+<h1>Hľadať</h1>
+<div class="browse">
+<form class="filters" id="filtre" role="search">
+  <div class="searchbox">
+    <label class="sr" for="q">Hľadaný text</label>
+    <input id="q" name="q" type="search" placeholder="Firma, IČO, číslo alebo predmet">
+    <button>Hľadať</button>
+  </div>
+  <details open>
+    <summary>Filtre</summary>
+    <label>Zoradiť
+      <select name="zoradit">{% for value, text in [("datum", "Najnovšie"), ("datum_rastuco", "Najstaršie"), ("suma", "Najvyššia suma"), ("suma_rastuco", "Najnižšia suma")] %}<option value="{{ value }}">{{ text }}</option>{% endfor %}</select></label>
+    <fieldset><legend>Záznam</legend>
+    <label>Typ záznamu
+      <select name="typ"><option value="">Všetky</option>{% for k in KINDS %}<option value="{{ k }}">{{ KIND_PLURAL[k] }}</option>{% endfor %}</select></label>
+    <label>Smer platby
+      <select name="smer" aria-describedby="smer-info"><option value="">Všetky</option>{% for id, text in DIRECTION.items() %}<option value="{{ id }}">{{ text }}</option>{% endfor %}</select></label>
+    <p class="meta" id="smer-info">Objednávky a faktúry sú výdavok. Pri zmluvách ide o <a href="{{ root }}metodika/">odhad</a>.</p>
+    <label>Téma faktúry
+      <select name="tema"><option value="">Všetky</option>{% for t in TOPICS %}<option value="{{ t.id }}">{{ t.label }}</option>{% endfor %}</select></label>
+    <label>Druh zmluvy
+      <select name="druh"><option value="">Všetky</option>{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></label>
+    </fieldset>
+    <fieldset><legend>Zmluvná strana</legend>
+      <label>IČO <input name="ico" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset class="pair"><legend>Suma (€)</legend>
+      <label>Od <input name="suma_od" inputmode="decimal"></label>
+      <label>Do <input name="suma_do" inputmode="decimal"></label>
+      <label class="check"><input type="checkbox" name="bez_sumy" value="1"> Len bez uvedenej sumy</label>
+    </fieldset>
+    <fieldset><legend>Dátum</legend>
+      <label>Rok
+        <select name="rok"><option value="">Všetky</option>{% for y in years %}<option>{{ y }}</option>{% endfor %}</select></label>
+      <label>Od <input type="date" name="od"></label>
+      <label>Do <input type="date" name="do"></label>
+    </fieldset>
+    <p class="actions"><button>Použiť filtre</button> <a href="?">Zrušiť filtre</a></p>
+  </details>
+</form>
+
+<div id="vystup" aria-live="polite"><p>Načítavam údaje…</p></div>
+</div>
+<noscript><p>Vyhľadávanie potrebuje zapnutý JavaScript. <a href="{{ root }}rok/vsetky/">Prehľad</a> a stránky dodávateľov fungujú aj bez neho.</p></noscript>
+<script type="application/json" id="config">{{ config|safe }}</script>
+<script type="module" src="{{ root }}static/app.js?v={{ version }}"></script>
+{% endblock %}

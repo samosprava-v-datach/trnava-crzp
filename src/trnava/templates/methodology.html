@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% import "parts.html" as parts %}
+{% block title %}Metodika{% endblock %}
+{% block main %}
+<article class="text">
+<h1>Metodika</h1>
+<h2>Čo tu nájdete</h2>
+<p>Zmluvy, objednávky a faktúry, v ktorých je zmluvnou stranou mesto Trnava (IČO 00313114). Mestské organizácie a firmy tu nemajú vlastné záznamy. Zobrazia sa len vtedy, keď s nimi mesto uzavrelo zmluvu alebo im platilo.</p>
+
+<h2 id="zdroje">Zdroje a posledná aktualizácia</h2>
+<table>
+  <thead><tr><th>Zdroj</th><th class="num">Záznamy</th><th>Aktualizované</th></tr></thead>
+  <tbody>
+  {% for key, name in [("contracts", "Mesto: zmluvy"), ("orders", "Mesto: objednávky"), ("invoices", "Mesto: faktúry"), ("grants", "Mesto: žiadosti o dotácie"), ("crz", "CRZ: zmluvy s mestom"), ("registers", "Register účtovných závierok: právne formy")] if key in imports %}
+    <tr><td>{{ name }}</td><td class="num">{{ imports[key].rows|number }}</td><td>{{ imports[key].finished|day if imports[key].finished else "ešte nie je úplné" }}{% if imports[key].since %} <span class="meta">Úplné od {{ imports[key].since|day }}.</span>{% endif %}{% if imports[key].error %} <span class="meta">Posledný pokus zlyhal, zobrazujeme staršie údaje.</span>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p>Zdrojové údaje majú licenciu <a href="https://creativecommons.org/licenses/by/4.0/deed.sk">CC BY</a>. Spojili sme ich, zjednotili formát a vynechali údaje o fyzických osobách.</p>
+
+<h2>Ako čítať sumy</h2>
+<ul>
+  <li>Sumy zmlúv, objednávok a faktúr nikdy nespájame, lebo môžu opisovať tie isté peniaze.</li>
+  <li>Suma je „neuvedená“, keď ju zdroj neobsahuje. Neznamená to nulu.</li>
+  <li>Záporné faktúry sú dobropisy a znižujú súčet.</li>
+  <li>Zmluvu označíme ako výdavok alebo príjem podľa jej predmetu, druhu, druhej strany a údajov v CRZ. Je to automatický odhad. Pri nájme predpokladáme, že prenajíma mesto, ak predmet alebo druhá strana neukazuje opak. Ak druhá strana poslala mestu po podpise faktúru, ide o výdavok. Úver, výpožička a zverenie majetku do správy nie sú príjem ani výdavok. Pri {{ gaps.unclear|number }} z {{ gaps.n|number }} zmlúv sa smer určiť nedá, najmä pri daroch, vecných bremenách a budúcich zmluvách. Do súčtu výdavkov ich nepočítame.</li>
+</ul>
+
+<h2 id="temy">Ako určujeme témy</h2>
+<p>Mesto pri faktúrach neuvádza, do ktorej oblasti patria. Tému preto odhadujeme automaticky podľa slov v predmete, napríklad „údržba zelene“ patrí do témy Zeleň a ihriská. Každá faktúra má jednu tému. Stavba školy patrí medzi školy, stavba ihriska medzi ihriská.</p>
+<p>Niektoré faktúry majú v predmete len slovo „služby“. Pri siedmich dodávateľoch, ktorí pre mesto robia hlavne jednu vec, vtedy rozhodne dodávateľ: <a href="{{ root }}hladat/?ico=31449697&amp;typ=faktura">FCC Trnava</a> patrí k odpadu, TT-IT a Orange k digitálnym službám, MAGNA ENERGIA a ELET k energiám, Yunex k doprave a STEFE Trnava k správe budov.</p>
+<p>Tému má {{ share }} % fakturovanej sumy. Zvyšok je v skupine Nezaradené. Odhad sa môže mýliť, preto ho berte ako orientačný a pri konkrétnej faktúre si prečítajte jej predmet.</p>
+<ul>{% for t in TOPICS %}<li><strong>{{ t.label }}</strong>: {{ t.text }}</li>{% endfor %}</ul>
+<p>Obrázok so 100 € prepočítava sumy tém na celé eurá. Dobropisy sú odpočítané. Prebiehajúci rok porovnávame s rovnakou časťou predchádzajúceho roka.</p>
+
+<h2 id="dotacie">Dotácie</h2>
+<p>Žiadosti od roku 2018 preberáme z <a href="https://egov.trnava.sk/default.aspx?NavigationState=820:0:">registra dotácií mesta</a>. Podiel schválených žiadostí počítame len z posúdených. Schválená suma nie je to isté ako vyplatená. Dotácie nespájame so sumami zmlúv, lebo na dotáciu mesto uzatvára aj zmluvu.</p>
+<p>Register neobsahuje IČO. Žiadateľa spájame s dodávateľom len vtedy, keď sa ich názvy zhodujú a patria jedinému IČO. Žiadateľa bez názvu, z ktorého je jasné, že ide o organizáciu, skryjeme aj s projektom, aj keď môže ísť o združenie.</p>
+
+<h2>Čo v údajoch chýba</h2>
+<ul>
+  <li>{{ gaps.without_amount|number }} zmlúv nemá uvedenú sumu.</li>
+  <li>Export mesta obsahuje veľmi málo zmlúv z rokov 2012 až 2017. Príčinu nepoznáme.</li>
+  <li>Dokumenty nezobrazujeme, pri zmluvách odkazujeme na záznam v CRZ.{% if imports.crz.since %} Údaje z CRZ máme za každý deň od {{ imports.crz.since|day }}.{% if imports.crz.since > crz_start %} Staršie dni ešte dopĺňame, preto pri starších zmluvách môže chýbať odkaz aj suma z CRZ.{% endif %}{% endif %}</li>
+  <li>Tú istú zmluvu môže v CRZ zverejniť aj druhá strana. Kópie spájame podľa čísla, alebo podľa IČO, sumy a dátumu podpisu. Ak sa údaje líšia, môže sa zmluva zobraziť dvakrát.</li>
+</ul>
+<h3>Počet zmlúv podľa roku</h3>
+<ul class="bars">{% for r in contract_years %}<li><span class="label">{{ r.label }}</span><span class="track"><span class="bar" style="--size:{{ r.width }}%"></span></span><span class="value">{{ r.n|number }}</span></li>{% endfor %}</ul>
+
+<h2 id="sukromie">Súkromie</h2>
+<p>Menujeme len organizácie: firmy, úrady, školy, združenia a podobne. Fyzické osoby, a teda ani živnostníkov, nemenujeme, hoci ich mená mesto zverejňuje.</p>
+<ul>
+  <li>Právnu formu overujeme podľa IČO v <a href="https://www.registeruz.sk/">Registri účtovných závierok</a>. Ak ju nepoznáme a z názvu nie je jasné, že ide o organizáciu, subjekt nemenujeme.</li>
+  <li>Pri zázname s takou zmluvnou stranou zverejňujeme len typ, dátumy, tému a sumu. Vynechávame meno, IČO, číslo, predmet aj odkaz na zdroj. Týka sa to {{ gaps.withheld|number }} z {{ gaps.n|number }} zmlúv. Sumy sú preto úplné.</li>
+  <li>Z predmetu ostatných záznamov automaticky odstraňujeme mená osôb a kontakty. Skryjeme aj slovo s veľkým písmenom, ktoré nepoznáme, preto môže chýbať aj názov, ktorý nie je menom osoby. Napriek tomu môže automat niečo prehliadnuť.</li>
+  <li>Celý záznam skryjeme aj vtedy, keď predmet s menom osoby hovorí o jej zdraví, úmrtí, ubytovaní v internáte, súdnom spore alebo exekúcii.</li>
+  <li>Skrytie nie je úplná anonymizácia. Kto si stiahne údaje mesta, môže skrytý záznam nájsť podľa dátumu a sumy.</li>
+  <li>Adresy dodávateľov a texty zmlúv nezverejňujeme.</li>
+  <li>Stránky dodávateľov a záznamov žiadajú vyhľadávače, aby ich nezaradili do výsledkov.</li>
+</ul>
+<p>Našli ste tu údaj o sebe alebo nesúhlasíte so zverejnením? Napíšte na <a href="mailto:{{ contact }}">{{ contact }}</a> a uveďte odkaz. Údaj preveríme a môžeme ho skryť.</p>
+
+<h2>Čo táto stránka nehovorí</h2>
+<p>Zobrazujeme údaje zo zdrojov a súčty z nich. Dodávateľov nehodnotíme a z údajov nevyplýva, že niekto porušil pravidlá. Zdroj aj automatické spracovanie môžu obsahovať chyby, preto si údaj pred použitím overte v pôvodnom zázname.</p>
+
+<h2>Prepojenie faktúr a objednávok</h2>
+<p>Faktúru spájame s objednávkou podľa čísla objednávky, ktoré na nej uvádza mesto, a len keď majú rovnaké IČO dodávateľa.</p>
+<h2>Našli ste chybu?</h2><p>Napíšte nám na <a href="mailto:{{ contact }}">{{ contact }}</a> a pridajte odkaz na záznam.</p>
+</article>
+{% endblock %}

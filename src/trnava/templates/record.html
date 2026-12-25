@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Záznam{% endblock %}
+{% block robots %}<meta name="robots" content="noindex">{% endblock %}
+{% block main %}
+<div id="vystup" aria-live="polite"><p>Načítavam údaje…</p></div>
+<noscript><p>Zobrazenie záznamu potrebuje zapnutý JavaScript.</p></noscript>
+<script type="application/json" id="config">{{ config|safe }}</script>
+<script type="module" src="{{ root }}static/app.js?v={{ version }}"></script>
+{% endblock %}

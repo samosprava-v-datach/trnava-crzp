@@ -1,0 +1,34 @@
+{% macro searchbox(root) %}
+<form class="searchbox" action="{{ root }}hladat/" role="search">
+  <label class="sr" for="q">Hľadať v zmluvách, objednávkach a faktúrach</label>
+  <input id="q" name="q" type="search" placeholder="Firma, IČO, číslo alebo predmet">
+  <button>Hľadať</button>
+</form>
+{% endmacro %}
+
+{% macro records(rows, root) %}
+<table class="stack">
+  <thead><tr><th>Dátum</th><th>Predmet</th><th>Zmluvná strana</th><th class="num">Suma</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="date">{{ r.date|day }}</td>
+      <td>
+        <a class="title" href="{{ root }}{{ record_query(r) }}">{{ r.subject or "Bez uvedeného predmetu" }}</a>
+        <span class="meta">{% if r.number %}č. {{ r.number }}{% if r.type %} · {% endif %}{% endif %}{{ r.type or "" }}{% if r.cancelled %} · <b>Zrušená</b>{% endif %}</span>
+      </td>
+      <td>{{ r.party or "neuvedená" }}</td>
+      <td class="num{% if r.amount is none %} none{% endif %}">{{ r.amount|money }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro bars(rows, amounts=true) %}
+<ul class="bars">
+  {% for r in rows %}
+  <li><span class="label">{{ r.text }}</span><span class="track"><span class="bar" style="--size:{{ r.width }}%"></span></span><span class="value">{{ r.total|money if amounts else r.n|number }}</span></li>
+  {% endfor %}
+</ul>
+{% endmacro %}
