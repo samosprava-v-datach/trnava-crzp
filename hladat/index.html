@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hľadať | Výdavky mesta Trnava</title>
+<meta name="description" content="Za čo a komu platí mesto Trnava. Zmluvy, objednávky a faktúry od roku 2011 na jednom mieste.">
+<meta name="robots" content="noindex"><link rel="icon" href="../static/logo/favicon.svg">
+<link rel="preload" href="../static/fonts/red-hat-text-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../static/samosprava.css?v=1798199886-8c974eb4">
+<link rel="stylesheet" href="../static/style.css?v=1798199886-8c974eb4">
+<script src="../static/theme.js?v=1798199886-8c974eb4"></script>
+</head>
+<body class="wide">
+<a class="skip" href="#obsah">Preskočiť na obsah</a>
+<header class="site-head">
+  <div class="wrap"><img src="../static/logo/logo.svg" alt=""><b><a href="https://samosprava-v-datach.github.io/">Samospráva v dátach</a></b><a class="name" href="../">Výdavky mesta Trnava</a><small>neoficiálny projekt</small><a class="src" href="../metodika/#zdroje">Odkiaľ sú údaje</a></div>
+  <nav class="site-nav" aria-label="Hlavná navigácia">
+      <a href="../">Prehľad</a>
+      <a href="../dodavatelia/">Dodávatelia</a>
+      <a href="../dotacie/">Dotácie</a>
+      <a href="../hladat/" aria-current="page">Hľadať</a>
+      <a href="../metodika/">Metodika</a>
+  </nav>
+</header>
+<main id="obsah" class="wrap">
+<h1>Hľadať</h1>
+<div class="browse">
+<form class="filters" id="filtre" role="search">
+  <div class="searchbox">
+    <label class="sr" for="q">Hľadaný text</label>
+    <input id="q" name="q" type="search" placeholder="Firma, IČO, číslo alebo predmet">
+    <button>Hľadať</button>
+  </div>
+  <details open>
+    <summary>Filtre</summary>
+    <label>Zoradiť
+      <select name="zoradit"><option value="datum">Najnovšie</option><option value="datum_rastuco">Najstaršie</option><option value="suma">Najvyššia suma</option><option value="suma_rastuco">Najnižšia suma</option></select></label>
+    <fieldset><legend>Záznam</legend>
+    <label>Typ záznamu
+      <select name="typ"><option value="">Všetky</option><option value="zmluva">Zmluvy</option><option value="objednavka">Objednávky</option><option value="faktura">Faktúry</option></select></label>
+    <label>Smer platby
+      <select name="smer" aria-describedby="smer-info"><option value="">Všetky</option><option value="spending">Výdavok mesta</option><option value="income">Príjem mesta</option><option value="neither">Ani príjem, ani výdavok</option><option value="unclear">Smer platby neurčený</option></select></label>
+    <p class="meta" id="smer-info">Objednávky a faktúry sú výdavok. Pri zmluvách ide o <a href="../metodika/">odhad</a>.</p>
+    <label>Téma faktúry
+      <select name="tema"><option value="">Všetky</option><option value="odpad">Odpad a čistota</option><option value="zelen">Zeleň a ihriská</option><option value="cesty">Cesty a doprava</option><option value="energie">Energie a voda</option><option value="digital">Počítače a digitálne služby</option><option value="skoly">Školy a sociálna pomoc</option><option value="kultura">Kultúra a šport</option><option value="stavby">Stavby, pozemky a projekty</option><option value="budovy">Správa budov a majetku</option><option value="urad">Chod úradu</option><option value="ostatne">Nezaradené</option></select></label>
+    <label>Druh zmluvy
+      <select name="druh"><option value="">Všetky</option><option>Nájomná zmluva</option><option>Zmluva o poskytnutí grantu/príspevku</option><option>Iná zmluva</option><option>Zmluva o dielo</option><option>Kúpna zmluva</option><option>Zmluva o spolupráci</option><option>Zmluva podľa § 269 Obchodného zákonníka</option><option>Zmluva o budúcej zmluve</option><option>Zmluva o výpožičke</option><option>Darovacia zmluva</option><option>Zmluva o zriadení vecného bremena</option><option>Správa majetku</option><option>Banková zmluva</option><option>Zmluva podľa § 51 Občianskeho zákonníka</option><option>Zmluva medzi dlžníkom a veriteľom</option><option>Dohoda o náhr. za nútené obm. užívania</option><option>Zámenná zmluva</option><option>Mandátna zmluva</option><option>Zmluva o hudobnej produkcii</option><option>Memorandum o spolupráci</option><option>Zmluva o združení</option><option>Dodatok</option><option>Dohoda o prevzatí záväzku</option><option>Dohoda o náhrade škody</option><option>Príkazná zmluva</option><option>Zmluva o prevode obchodného podielu</option><option>Záložná zmluva</option></select></label>
+    </fieldset>
+    <fieldset><legend>Zmluvná strana</legend>
+      <label>IČO <input name="ico" inputmode="numeric"></label>
+    </fieldset>
+    <fieldset class="pair"><legend>Suma (€)</legend>
+      <label>Od <input name="suma_od" inputmode="decimal"></label>
+      <label>Do <input name="suma_do" inputmode="decimal"></label>
+      <label class="check"><input type="checkbox" name="bez_sumy" value="1"> Len bez uvedenej sumy</label>
+    </fieldset>
+    <fieldset><legend>Dátum</legend>
+      <label>Rok
+        <select name="rok"><option value="">Všetky</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option>2012</option><option>2011</option><option>2010</option><option>2009</option><option>2008</option><option>2006</option><option>2005</option><option>2003</option><option>2001</option><option>202</option></select></label>
+      <label>Od <input type="date" name="od"></label>
+      <label>Do <input type="date" name="do"></label>
+    </fieldset>
+    <p class="actions"><button>Použiť filtre</button> <a href="?">Zrušiť filtre</a></p>
+  </details>
+</form>
+
+<div id="vystup" aria-live="polite"><p>Načítavam údaje…</p></div>
+</div>
+<noscript><p>Vyhľadávanie potrebuje zapnutý JavaScript. <a href="../rok/vsetky/">Prehľad</a> a stránky dodávateľov fungujú aj bez neho.</p></noscript>
+<script type="application/json" id="config">{"years": [2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018, 2017, 2016, 2015, 2014, 2013, 2012, 2011, 2010, 2009, 2008, 2006, 2005, 2003, 2001, 202], "version": "1798199886-8c974eb4", "hidden": "Fyzická osoba alebo neoverený subjekt", "kinds": ["zmluva", "objednavka", "faktura"], "labels": {"zmluva": "Zmluva", "objednavka": "Objednávka", "faktura": "Faktúra"}, "plurals": {"zmluva": "Zmluvy", "objednavka": "Objednávky", "faktura": "Faktúry"}, "directions": {"spending": "Výdavok mesta", "income": "Príjem mesta", "neither": "Ani príjem, ani výdavok", "unclear": "Smer platby neurčený"}, "crz": "https://www.crz.gov.sk/zmluva/{id}/", "topics": {"odpad": "Odpad a čistota", "zelen": "Zeleň a ihriská", "cesty": "Cesty a doprava", "energie": "Energie a voda", "digital": "Počítače a digitálne služby", "skoly": "Školy a sociálna pomoc", "kultura": "Kultúra a šport", "stavby": "Stavby, pozemky a projekty", "budovy": "Správa budov a majetku", "urad": "Chod úradu", "ostatne": "Nezaradené"}, "running": 2026}</script>
+<script type="module" src="../static/app.js?v=1798199886-8c974eb4"></script>
+</main>
+<footer class="site-foot"><div class="wrap">
+  <b>Samospráva v dátach</b>
+  <p class="note">Toto nie je oficiálna stránka mesta. Zdroje: <a href="https://egov.trnava.sk/default.aspx?NavigationState=1100:0:">otvorené dáta mesta Trnava</a> a <a href="https://www.crz.gov.sk/">Centrálny register zmlúv</a>, licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.sk">CC BY</a>. Údaje sú upravené, postup opisuje <a href="../metodika/">metodika</a>.</p>
+  <p>Našli ste chybu alebo tu nemá byť údaj o vás? Napíšte na <a href="mailto:samosprava.data.opravy@gmail.com">samosprava.data.opravy@gmail.com</a>. <a href="../metodika/#sukromie">Ako chránime súkromie</a></p>
+  <ul><li><a href="https://samosprava-v-datach.github.io/municipal-tracker/">Hlasovania v mestách a krajoch</a></li><li><a href="https://samosprava-v-datach.github.io/bratislava-crzp/">Výdavky mesta Bratislava</a></li><li><a href="https://samosprava-v-datach.github.io/trnava-byvanie/">Byty a obyvatelia Trnavy</a></li><li><a href="https://samosprava-v-datach.github.io/bratislava-byvanie/">Byty a obyvatelia Bratislavy</a></li></ul>
+</div></footer>
+</body>
+</html>
