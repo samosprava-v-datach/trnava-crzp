@@ -30,7 +30,7 @@ import with the three `--skip` options, build and publish again.
 
 ## Design
 
-`samosprava.css`, `theme.js`, `logo/` and `fonts/` in `src/trnava/static/` are copies from
+`samosprava.css`, `theme.js`, `report.js`, `logo/` and `fonts/` in `src/trnava/static/` are copies from
 the shared [design repository](https://github.com/samosprava-v-datach/design). Change them
 there and copy them here. `style.css` has only what this site adds.
 

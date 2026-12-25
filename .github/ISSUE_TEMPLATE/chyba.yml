@@ -1,0 +1,46 @@
+name: Nahlásiť chybu
+description: Našli ste chybu na stránke Výdavky mesta Trnava? Napíšte nám o nej.
+title: "Chyba: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ďakujeme, že nám pomáhate. **Hlásenie je verejné**, preto v ňom neuvádzajte osobné údaje.
+        Ak tu nemá byť údaj o vás, nehláste to tu. Napíšte na [samosprava.data.opravy@gmail.com](mailto:samosprava.data.opravy@gmail.com).
+  # The site fills this field in through its id (report.js).
+  - type: input
+    id: stranka
+    attributes:
+      label: Stránka s chybou
+      description: Adresa stránky, na ktorej ste chybu našli.
+      placeholder: https://samosprava-v-datach.github.io/trnava-crzp/
+    validations:
+      required: true
+  - type: dropdown
+    id: druh
+    attributes:
+      label: Čoho sa chyba týka?
+      options:
+        - Nesprávna suma, dátum alebo iný údaj v zázname
+        - Chýbajúci alebo dvojitý záznam
+        - Nesprávny dodávateľ
+        - Nesprávna téma
+        - Chyba v dotáciách
+        - Vyhľadávanie alebo stránka nefunguje
+        - Nezrozumiteľný text alebo preklep
+        - Iné
+    validations:
+      required: true
+  - type: textarea
+    id: popis
+    attributes:
+      label: Čo je nesprávne?
+      description: "Uveďte číslo faktúry, objednávky, zmluvy alebo dotácie a údaj, ktorý je nesprávny."
+    validations:
+      required: true
+  - type: textarea
+    id: spravne
+    attributes:
+      label: Ako to má byť správne?
+      description: Ak viete, pridajte odkaz na zdroj. Pomôže nám údaj overiť.

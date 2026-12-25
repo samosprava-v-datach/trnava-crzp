@@ -11,11 +11,12 @@
 <link rel="stylesheet" href="{{ root }}static/samosprava.css?v={{ version }}">
 <link rel="stylesheet" href="{{ root }}static/style.css?v={{ version }}">
 <script src="{{ root }}static/theme.js?v={{ version }}"></script>
+<script src="{{ root }}static/report.js?v={{ version }}" defer></script>
 </head>
 <body{% block body %}{% endblock %}>
 <a class="skip" href="#obsah">Preskočiť na obsah</a>
 <header class="site-head">
-  <div class="wrap"><img src="{{ root }}static/logo/logo.svg" alt=""><b><a href="https://samosprava-v-datach.github.io/">Samospráva v dátach</a></b><a class="name" href="{{ root }}">Výdavky mesta Trnava</a><small>neoficiálny projekt</small><a class="src" href="{{ root }}metodika/#zdroje">Odkiaľ sú údaje</a></div>
+  <div class="wrap"><img src="{{ root }}static/logo/logo.svg" alt=""><b><a href="https://samosprava-v-datach.github.io/">Samospráva v dátach</a></b><a class="name" href="{{ root }}">Výdavky mesta Trnava</a><small>neoficiálny projekt</small><a class="src" href="{{ root }}metodika/#zdroje">Odkiaľ sú údaje</a><a class="report" href="https://github.com/samosprava-v-datach/trnava-crzp/issues/new?template=chyba.yml" target="_blank" rel="noopener">Nahlásiť chybu</a></div>
   <nav class="site-nav" aria-label="Hlavná navigácia">
       {% for id, folder, label in [("prehlad", "", "Prehľad"), ("dodavatelia", "dodavatelia/", "Dodávatelia"), ("dotacie", "dotacie/", "Dotácie"), ("hladat", "hladat/", "Hľadať"), ("metodika", "metodika/", "Metodika")] %}
       <a href="{{ root }}{{ folder }}"{% if section == id %} aria-current="page"{% endif %}>{{ label }}</a>
